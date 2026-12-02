@@ -139,12 +139,9 @@ Not on Windows? Skip to [run it in a browser](#run-it-in-a-browser). It is one H
 
 ## Run it in a browser
 
-It is a single file. Open `E-paper.html` and it works. If you would rather serve it:
-
-```sh
-python3 -m http.server 8000
-# open http://localhost:8000/E-paper.html
-```
+Open `E-paper.html` and it loads the latest published edition. The page itself is one
+file. It reads its news from the `data/` folder of the published site (see below), so
+it needs an internet connection but no API key.
 
 <br>
 
@@ -156,8 +153,7 @@ python3 -m http.server 8000
 <br>
 
 `E-paper.html` is the whole app: markup, styles and script in one file, with no build
-step and no framework. News comes from the [GNews](https://gnews.io) top-headlines
-endpoint. Libraries load from CDNs:
+step and no framework. Libraries load from CDNs:
 
 | Used for | Library |
 |---|---|
@@ -170,8 +166,35 @@ Fonts are UnifrakturCook for the masthead, Playfair Display for headlines, EB Ga
 for body text and IM Fell English SC for labels.
 
 Votes, comments, your theme and your alert setting live in `localStorage`. Nothing
-leaves your device except the requests to GNews, to the photo hosts, and to a free
+leaves your device except the requests for the news files, the photo hosts, and a free
 translation service when you use the Urdu reader.
+
+</details>
+
+<details>
+<summary><b>Where the news comes from</b></summary>
+
+<br>
+
+The page never talks to the news API. A GitHub Action
+(`.github/workflows/news.yml`) runs every hour, asks [GNews](https://gnews.io) for the
+top headlines, and publishes the results as small JSON files at `data/<country>.json`
+on GitHub Pages. Everyone who opens the app, in a browser or in the exe, reads those
+same files. So the number of API calls depends on the schedule, not on how many people
+are reading, and the keys never reach the page.
+
+Busy editions (US, UK, India, Pakistan) refresh every hour. The rest refresh every few
+hours, and a country that is still fresh is not fetched again. If a key runs out, the
+script moves to the next one, and if everything fails it keeps the previous edition up.
+
+**To run your own copy**
+1. Fork the repo and turn on Pages under Settings, Pages, with the source set to GitHub Actions.
+2. Get one or more free keys at gnews.io and add them as a repository secret named
+   `GNEWS_KEYS`, separated by commas.
+3. Run the **Refresh news** workflow once from the Actions tab.
+4. If you use a custom domain, add a repository variable `SITE_URL` with its address.
+   Also change `PUBLISHED_DATA` near the top of the script in `E-paper.html` so the
+   desktop app reads from your site.
 
 </details>
 
@@ -198,12 +221,12 @@ that the download button points to. The icon lives in `desktop/build/`.
 
 <br>
 
-- The free GNews tier caps how many requests you can make and returns about ten stories
-  per page. When the limit is hit, the page says so instead of showing an empty feed.
+- The free GNews plan returns about ten stories per request, so each edition is one
+  ten-story page. There is no endless scroll.
+- Editions are as fresh as the last scheduled run, up to an hour old for the busy
+  countries and a few hours for the rest.
 - GNews only sends a short preview of each article, so the reading view is a preview
   with a link to the full story on the publisher's site.
-- The API keys are in the page source. That is fine for a personal project but not for
-  anything public-facing. The proper fix is a small server that holds the key.
 - The Exchange uses sample data, as noted above.
 - The exe is unsigned, so Windows shows the SmartScreen warning.
 

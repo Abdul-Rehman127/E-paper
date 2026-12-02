@@ -282,7 +282,7 @@
     <div class="feed-status loading" id="feed-status"><span class="spinner"></span> Loading news…</div>
   </div>
 
-  <div class="colophon sc"><span>E Daily &middot; The Baker Street Edition</span><span>Printed fresh whenever the news changes</span></div>
+  <div class="colophon sc"><span>E Daily &middot; The Baker Street Edition</span><span id="edition-note">Printed fresh whenever the news changes</span></div>
 </div>
 </div>
 
@@ -383,72 +383,28 @@
   });
   updateThemeBtn();
 
-  // API Key rotation system
-  const API_KEYS = [
-    "c5a1efa593e379efe2574c14d32331fd",
-    "3bbf4428d346b399c92eba081a7282f3",
-    "6503a6ad185ec9d4935bf93256652db2",
-    "45684172d107b323eedea4134ea4367d",
-    "c7f341aac6b11c41f9f27dc74add84fd" // original key as fallback
-  ];
-  
-  let currentApiKeyIndex = 0;
-  let apiKeyErrors = {}; // Track errors per API key
-  
-  async function fetchWithKeyRotation(urlTemplate) {
-    let lastError = null;
-    
-    // Try all available keys
-    for (let i = 0; i < API_KEYS.length; i++) {
-      const currentIndex = (currentApiKeyIndex + i) % API_KEYS.length;
-      const key = API_KEYS[currentIndex];
-      
-      // Skip keys that have recently failed
-      if (apiKeyErrors[key] && (Date.now() - apiKeyErrors[key].timestamp < 60000)) {
-        continue;
-      }
-      
-      try {
-        const url = urlTemplate.replace('${API_KEY}', key);
-        const res = await fetch(url);
-        
-        if (res.status === 429 || res.status === 403) {
-          // Rate limit exceeded or forbidden: this key really is out, rest it for a minute
-          const limitErr = new Error(`API key limit reached (status ${res.status})`);
-          limitErr.cooldown = true;
-          throw limitErr;
-        }
-        if (!res.ok) throw new Error(`News service error (status ${res.status})`);
-        
-        const data = await res.json();
-        
-        if (data.errors) {
-          // API returned error message
-          throw new Error(data.errors.join(', '));
-        }
-        
-        // Success - update current key index and return data
-        currentApiKeyIndex = currentIndex;
-        return data;
-        
-      } catch (error) {
-        lastError = error;
-        console.error(`Error with API key ${currentIndex}:`, error.message);
-        // Only quota/forbidden errors bench a key. Network blips and server errors should not.
-        if (error.cooldown) {
-          apiKeyErrors[key] = { timestamp: Date.now(), error: error.message };
-        }
-        
-        // If we're out of keys, break the loop
-        if (i === API_KEYS.length - 1) break;
-        
-        // Try next key after a short delay
-        await new Promise(resolve => setTimeout(resolve, 100));
-      }
-    }
-    
-    // All keys failed
-    throw lastError || new Error('All keys are rate limited right now. Try again in a minute.');
+  // The news comes from pre-fetched edition files (data/<country>.json). A scheduled
+  // GitHub Action refreshes them, so this page never calls GNews and holds no API key.
+  // Opened from a file or inside the desktop app, it reads the published copy instead.
+  const PUBLISHED_DATA = 'https://abdul-rehman127.github.io/E-paper/data/';
+  const DATA_BASE = /^https?:$/.test(location.protocol) ? 'data/' : PUBLISHED_DATA;
+  let editionUpdated = null;
+
+  function updateEditionNote(){
+    const el = document.getElementById('edition-note');
+    if (!el) return;
+    el.textContent = editionUpdated
+      ? 'Edition set ' + new Date(editionUpdated).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' })
+      : 'Printed fresh whenever the news changes';
+  }
+
+  async function loadEdition(country){
+    const res = await fetch(DATA_BASE + country + '.json', { cache: 'no-cache' }); // cheap revalidation
+    if (!res.ok) throw new Error('Edition not available (status ' + res.status + ')');
+    const data = await res.json();
+    editionUpdated = data.updatedAt || null;
+    updateEditionNote();
+    return data;
   }
 
   let articles = [];
@@ -559,12 +515,6 @@
   let alertsOn = store.get('alerts_on', false);
   let refreshTimer = null;
 
-  function topHeadlinesUrl(page){
-    return 'https://gnews.io/api/v4/top-headlines?lang=en'
-      + (currentCountry === 'world' ? '' : '&country=' + currentCountry)
-      + '&page=' + page + '&max=20&token=${API_KEY}';
-  }
-
   function updateAlertMenu(){
     document.getElementById('notify-btn').innerHTML = ico('bell') + 'Telegraph Alerts: ' + (alertsOn ? 'On' : 'Off');
   }
@@ -588,7 +538,7 @@
     if (isLoading) { if (manual) showToast('The presses are still running. One moment.'); return; }
     const gen = feedGen;
     try {
-      const data = await fetchWithKeyRotation(topHeadlinesUrl(1));
+      const data = await loadEdition(currentCountry);
       if (gen !== feedGen) return;
       const list = (data.articles || []).filter(a => a && a.url && a.title);
       const fresh = list.filter(a => !seenUrls.has(a.url));
@@ -840,7 +790,7 @@
     const gen = feedGen, page = currentPage;
 
     try {
-      const data = await fetchWithKeyRotation(topHeadlinesUrl(page));
+      const data = await loadEdition(currentCountry);
       if (gen !== feedGen) return; // country changed while this was in flight
 
       // keep only stories we have not shown yet
@@ -849,8 +799,8 @@
       const startIdx = articles.length;
       articles.push(...fresh);
 
-      // nothing new, or we have everything the API says exists: stop asking
-      if (!fresh.length || (data.totalArticles && articles.length >= data.totalArticles)) hasMore = false;
+      // an edition is one page of stories; there is nothing further to scroll to
+      hasMore = false;
 
       const added = []; for (let i = startIdx; i < articles.length; i++) added.push(i);
       displayOrder = displayOrder.concat(added);
@@ -860,10 +810,7 @@
       if (gen !== feedGen) return;
       console.error("Error fetching news:", error);
       if (page > 1) currentPage--;
-      const why = /limit|rate/i.test(error.message)
-        ? "The news service's request limit has been reached. Try again in a few minutes."
-        : "Check your connection and try again.";
-      loadError = (articles.length ? "Couldn't load more stories. " : "Couldn't load the news. ") + why;
+      loadError = (articles.length ? "Couldn't load more stories. " : "Couldn't load the news. ") + "Check your connection and try again.";
     } finally {
       if (gen === feedGen) {
         isLoading = false;
