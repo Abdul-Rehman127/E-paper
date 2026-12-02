@@ -3,6 +3,20 @@
 A single self-contained HTML page that aggregates live news into a
 newspaper-style reading experience, entirely client-side.
 
+## Download
+
+<p align="center">
+  <a href="https://github.com/Abdul-Rehman127/E-paper/releases/latest/download/E-Daily.exe">
+    <img src="https://img.shields.io/badge/%E2%AC%87%20Download%20for%20Windows-E--Daily.exe-2ea44f?style=for-the-badge&logo=windows&logoColor=white" alt="Download E-Daily.exe for Windows" height="48">
+  </a>
+</p>
+
+Grab the standalone **E-Daily.exe** (Windows 64-bit) from the
+[latest release](https://github.com/Abdul-Rehman127/E-paper/releases/latest),
+double-click it, and the e-paper opens in its own app window. No terminal, no
+localhost. Windows may show a SmartScreen warning since the app is not
+code-signed: click "More info", then "Run anyway".
+
 ## Screenshots
 
 | Light | Dark |
@@ -30,3 +44,13 @@ python3 -m http.server 8000
 
 All libraries (Leaflet, Leaflet.heat, Chart.js, html2canvas, jsPDF, Font
 Awesome) load from CDNs with pinned versions.
+
+## Building the desktop app
+
+The Windows exe is an Electron wrapper around `E-paper.html`. To rebuild it:
+
+```sh
+cd desktop
+npm install
+npm run build:win   # output: desktop/dist/E-Daily.exe
+```
