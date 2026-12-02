@@ -19,9 +19,9 @@ code-signed: click "More info", then "Run anyway".
 
 ## Screenshots
 
-| Light | Dark |
+| Daylight | Gaslight |
 |---|---|
-| ![Light mode](docs/screenshots/light-mode.png) | ![Dark mode](docs/screenshots/dark-mode.png) |
+| ![Daylight edition](docs/screenshots/light-mode.png) | ![Gaslight edition](docs/screenshots/dark-mode.png) |
 
 ## Features
 
