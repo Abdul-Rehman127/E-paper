@@ -12,6 +12,9 @@ const MINUTES = {
   world: 180
 };
 
+// Language to ask for. Countries that publish little in English get their own language.
+const LANG = { fr: 'fr', de: 'de', jp: 'ja', br: 'pt', mx: 'es', ru: 'ru', cn: 'zh' };
+
 const keys = (process.env.GNEWS_KEYS || '').split(',').map(s => s.trim()).filter(Boolean);
 const site = (process.env.SITE_URL || '').replace(/\/$/, '');
 const slack = 5 * 60 * 1000; // scheduled runs drift a little
@@ -33,7 +36,7 @@ async function previous(cc) {
 }
 
 async function fromGNews(cc) {
-  const q = new URLSearchParams({ lang: 'en', max: '10' });
+  const q = new URLSearchParams({ lang: LANG[cc] || 'en', max: '10' });
   if (cc !== 'world') q.set('country', cc);
   for (let tries = 0; tries < keys.length; tries++) {
     const i = (keyIndex + tries) % keys.length;
