@@ -13,13 +13,23 @@
   "build": {
     "appId": "com.abdulrehman127.edaily",
     "productName": "E Daily",
-    "files": ["main.js", "app/**/*"],
+    "files": [
+      "main.js",
+      "icon.png",
+      "app/**/*"
+    ],
     "win": {
       "target": "portable",
-      "signAndEditExecutable": false
+      "signAndEditExecutable": false,
+      "icon": "build/icon.ico"
     },
-    "portable": { "artifactName": "E-Daily.exe" },
-    "directories": { "output": "dist" }
+    "portable": {
+      "artifactName": "E-Daily.exe"
+    },
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    }
   },
   "devDependencies": {
     "electron": "^33.2.0",
