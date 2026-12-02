@@ -30,7 +30,6 @@ code-signed: click "More info", then "Run anyway".
 - A menu with: a world map view (Leaflet + heatmap), theme toggle (light/dark),
   PDF export of the current page (html2canvas + jsPDF), breaking-news alerts,
   and a financial markets panel with stock charts (Chart.js)
-- Fact-check badges on applicable articles
 
 ## Running it
 
