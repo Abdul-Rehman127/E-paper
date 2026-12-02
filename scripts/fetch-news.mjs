@@ -40,13 +40,13 @@ async function fromGNews(cc) {
     if (spent.has(i)) continue;
     q.set('token', keys[i]);
     const r = await fetch((process.env.GNEWS_URL || 'https://gnews.io/api/v4/top-headlines') + '?' + q);
-    if (r.status === 429 || r.status === 403) { spent.add(i); continue; } // this key is out for today
+    if ([401, 403, 429].includes(r.status)) { spent.add(i); continue; } // key rejected or out for today, try the next one
     if (!r.ok) throw new Error(`GNews answered ${r.status} for ${cc}`);
     keyIndex = i;
     const j = await r.json();
     return (j.articles || []).filter(a => a && a.url && a.title);
   }
-  throw new Error('every key is out of requests');
+  throw new Error('no key was accepted (rejected or out of requests)');
 }
 
 await fs.mkdir('site/data', { recursive: true });
