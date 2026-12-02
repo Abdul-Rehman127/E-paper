@@ -4,7 +4,6 @@
   "description": "Desktop wrapper for the E Daily e-paper",
   "main": "main.js",
   "author": "Abdul-Rehman127",
-  "license": "MIT",
   "scripts": {
     "start": "electron .",
     "prebuild": "node copy-app.js",
