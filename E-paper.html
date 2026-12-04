@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>E Daily · The Baker Street Edition</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=IM+Fell+English+SC&family=Playfair+Display:wght@700;900&family=UnifrakturCook:wght@700&display=swap">
-  <script>try{if(localStorage.getItem("theme")==="\"gaslight\""||localStorage.getItem("theme")==="gaslight")document.documentElement.dataset.theme="gaslight"}catch(e){}</script>
+  <script>try{var t=localStorage.getItem("theme");if(t==='"gaslight"'||t==="gaslight"||(t===null&&window.matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.theme="gaslight"}catch(e){}</script>
   <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -67,6 +67,7 @@
     .vote-count { font-family: 'Playfair Display', Georgia, serif; font-weight: 700; min-width: 26px; text-align: center; }
     .ticker { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); padding: 8px 4px; margin-bottom: 16px; }
     .ticker .lab { color: var(--red); font-size: 15px; }
+    .tools { display: contents; } .menu-toggle { display: none; }
     #latest-text { flex: 1 1 300px; font-style: italic; min-width: 0; }
 
     .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
@@ -153,14 +154,69 @@
     .colophon { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 22px; padding-top: 10px; border-top: 3px double var(--ink); font-size: 14px; color: var(--mute); }
 
     @media (max-width: 860px) {
-      .wrap { padding: 14px 16px 30px; }
-      .mh { grid-template-columns: 1fr; padding: 4px 0; } .ear { display: none; } .mast { font-size: 64px; } .strip { font-size: 12px; } .strip span:last-child { display: none; }
-      .grid { display: block; border-right: 0; }
-      .story { border-right: 1px solid var(--rule); } .grid .story .art { display: block; height: 150px; }
-      .s0 .hl { font-size: 34px; } .s1 .hl, .s2 .hl, .s3 .hl, .s4 .hl, .s5 .hl, .grid.partial .hl { font-size: 26px; }
-      .s0 .art { height: 190px; }
+      .wrap { padding: 12px 14px calc(30px + env(safe-area-inset-bottom)); }
+      .mh { grid-template-columns: 1fr; padding: 2px 0; } .ear { display: none; } .mast { font-size: 58px; } .strip { font-size: 12px; padding-bottom: 6px; } .strip span:last-child { display: none; }
+      .rule3 { margin: 4px 0 10px; }
+      /* toolbar: search and country on one line, everything else behind one button */
+      .bar { gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+      .search { flex: 1 1 0; min-width: 0; min-height: 44px; }
+      #country-selector { flex: 0 0 132px; width: 132px; padding: 0 8px; font-size: 12px; text-overflow: ellipsis; }
+      .menu-toggle { display: inline-flex; flex: 1 1 100%; min-height: 40px; }
+      .tools { display: none; flex: 1 1 100%; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .tools.open { display: grid; }
+      .tools .btn { padding: 0 6px; font-size: 12px; min-height: 44px; }
+      .ticker { gap: 4px 10px; padding: 6px 2px; margin-bottom: 10px; }
+      .ticker .lab { flex: 1; font-size: 13px; }
+      #refresh-btn { min-height: 38px; padding: 0 10px; font-size: 12px; }
+      #latest-text { order: 3; flex: 1 1 100%; font-size: 16px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+      /* the front page becomes newspaper columns: a lead story, then headline briefs with small photos */
+      .grid { display: block; border: 0; border-bottom: 3px double var(--rule); }
+      .story { display: grid; grid-template-columns: minmax(0, 1fr) 92px; grid-template-areas: "kicker art" "hl art" "author art" "bd bd" "foot foot"; column-gap: 12px; align-content: start;
+        border: 0; border-top: 1px solid var(--rule); padding: 12px 0 4px; }
+      .story > .kicker { grid-area: kicker; font-size: 12px; align-self: end; }
+      .story > .hl { grid-area: hl; font-size: 21px; margin: 2px 0 4px; }
+      .story > .author { grid-area: author; font-size: 12px; margin: 0 0 8px; }
+      .story > .art { grid-area: art; display: block; width: 92px; height: 92px; margin: 0; padding: 3px; align-self: start; }
+      .story > .bd { grid-area: bd; font-size: 16.5px; line-height: 1.4; margin: 4px 0 6px; text-align: left; hyphens: auto;
+        display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+      .story > .foot { grid-area: foot; }
+      .story > .stamp { top: 6px; right: 100px; font-size: 12px; padding: 0 6px; }
+      .s0 { grid-template-columns: minmax(0, 1fr); grid-template-areas: "kicker" "hl" "author" "art" "bd" "foot"; padding-top: 8px; border-top: 0; }
+      .s0 > .hl { font-size: 32px; line-height: 1.04; }
+      .s0 > .art { width: 100%; height: 200px; margin: 0 0 10px; padding: 4px; }
+      .s0 > .bd { font-size: 18px; -webkit-line-clamp: 5; text-align: justify; }
+      .s0 > .stamp { right: 8px; top: 8px; font-size: 14px; }
+      .grid.partial .story > .hl { font-size: 21px; } .grid.partial .s0 > .hl { font-size: 32px; }
+      .grid.partial .story > .art { height: 92px; } .grid.partial .s0 > .art { height: 200px; }
+      .story .s0 .bd::first-letter, .s0 .bd::first-letter { float: none; font-size: inherit; line-height: inherit; padding: 0; color: inherit; font-family: inherit; font-weight: inherit; }
+      .folio { margin: 18px 0 6px; }
+
+      /* one slim action row, thumb-sized buttons; labels become icons */
+      .actions { gap: 0; flex-wrap: nowrap; }
+      .actions .gap { flex: 1; width: auto; }
+      .vb { width: 38px; height: 40px; }
+      .vote-count { min-width: 22px; }
+      .actions .lnk { min-width: 42px; min-height: 44px; padding: 0; white-space: nowrap; }
+      .actions .lnk .lbl { display: none; }
+      .actions .read-more-btn { margin-left: 0; padding: 0 2px 0 8px; min-width: 0; font-size: 13px; letter-spacing: .04em; gap: 4px; }
+      .story.highlight { padding-left: 6px; padding-right: 6px; outline-offset: 0; }
+      /* letters toggle shares the action row; its box opens underneath */
+      .story > .foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+      .foot > .actions { grid-column: 1; grid-row: 1; }
+      .comment-section { display: contents; }
+      .comment-toggle { grid-column: 2; grid-row: 1; min-height: 44px; min-width: 44px; padding: 0 6px; font-size: 14px; gap: 4px; }
+      .comment-toggle .lbl { display: none; }
+      .comment-body { grid-column: 1 / -1; grid-row: 2; }
+      .vb { border-color: transparent; } .vb.active { border-color: var(--ink); }
+
       .market-grid, .read-grid { grid-template-columns: 1fr; }
-      .headline-xxl { font-size: 32px; }
+      .headline-xxl { font-size: 30px; }
+      .article-inner { padding: 14px 16px 40px; }
+      /* listening controls: a slim bar along the bottom edge instead of a floating box */
+      #tts-controls, #save-options { left: 0; right: 0; bottom: 0; transform: none; max-width: none; width: 100%; border-left: 0; border-right: 0; flex-wrap: nowrap; gap: 4px; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 18px rgba(0,0,0,.25); }
+      #tts-controls .btn, #save-options .btn { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 2px; font-size: 11px; letter-spacing: .02em; box-shadow: none; }
+      .toast { top: calc(10px + env(safe-area-inset-top)); }
     }
     @media print {
       html, .sheet { background: #fff !important; } .sheet, .sheet * { color: #000 !important; }
@@ -209,11 +265,14 @@
       <option value="cn">China</option>
       <option value="world">Worldwide</option>
     </select>
-    <button class="btn" id="view-map-btn" type="button"></button>
-    <button class="btn" id="view-finance-btn" type="button"></button>
-    <button class="btn" id="notify-btn" type="button"></button>
-    <button class="btn" id="generate-pdf-btn" type="button"></button>
-    <button class="btn" id="toggle-theme-btn" type="button"></button>
+    <button class="btn menu-toggle" id="menu-btn" type="button" aria-expanded="false" aria-controls="tools">Sections &amp; settings</button>
+    <div class="tools" id="tools">
+      <button class="btn" id="view-map-btn" type="button"></button>
+      <button class="btn" id="view-finance-btn" type="button"></button>
+      <button class="btn" id="notify-btn" type="button"></button>
+      <button class="btn" id="generate-pdf-btn" type="button"></button>
+      <button class="btn" id="toggle-theme-btn" type="button"></button>
+    </div>
   </div>
 
   <div class="ticker">
@@ -351,6 +410,14 @@
   setInterval(updateCurrentDate, 60000); updateCurrentDate();
 
   // toolbar
+  const menuBtn = document.getElementById('menu-btn'), toolsEl = document.getElementById('tools');
+  menuBtn.addEventListener('click', () => {
+    const open = toolsEl.classList.toggle('open');
+    menuBtn.setAttribute('aria-expanded', open);
+  });
+  toolsEl.addEventListener('click', (e) => {
+    if (e.target.closest('button')) { toolsEl.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); }
+  });
   document.getElementById('view-map-btn').addEventListener('click', function() {
     const mapEl = document.getElementById('map'), mapNote = document.getElementById('map-note');
     const opening = mapEl.style.display !== 'block';
@@ -885,13 +952,13 @@
           <span class="vote-count">${vote}</span>
           <button class="vb vote-btn dislike-btn${vote === -1 ? ' active' : ''}" aria-label="Downvote">${ico('down')}</button>
           <span class="gap"></span>
-          <button class="lnk share-btn">${ico('share', 15)} Share <span class="cnt">(${shareCounts[idx] || 0})</span></button>
-          <button class="lnk save-btn">${ico('bookmark', 15)} Save</button>
-          <button class="lnk tts-btn">${ico('speaker', 15)} Listen</button>
+          <button class="lnk share-btn" aria-label="Share">${ico('share', 18)}<span class="lbl"> Share <span class="cnt">(${shareCounts[idx] || 0})</span></span></button>
+          <button class="lnk save-btn" aria-label="Save as image">${ico('bookmark', 18)}<span class="lbl"> Save</span></button>
+          <button class="lnk tts-btn" aria-label="Listen">${ico('speaker', 18)}<span class="lbl"> Listen</span></button>
           <button class="lnk read-more-btn">Read on ${ico('arrow', 15)}</button>
         </div>
         <div class="comment-section">
-          <button type="button" class="lnk comment-toggle" aria-expanded="false">${ico('mail', 15)} <span class="comment-count">Letters to the Editor (${nLetters})</span></button>
+          <button type="button" class="lnk comment-toggle" aria-expanded="false">${ico('mail', 15)} <span class="comment-count"><span class="lbl">Letters to the Editor </span>(${nLetters})</span></button>
           <div class="comment-body" hidden>
             <div class="existing-comments">${commentsHTML(a.url)}</div>
             <form class="comment-form">
@@ -1249,7 +1316,7 @@
     store.set('comments_v2', all);
     inp.value = '';
     box.querySelector('.existing-comments').innerHTML = commentsHTML(a.url);
-    box.querySelector('.comment-count').textContent = `Letters to the Editor (${all[a.url].length})`;
+    box.querySelector('.comment-count').innerHTML = `<span class="lbl">Letters to the Editor </span>(${all[a.url].length})`;
   }
 
   // PDF digest
