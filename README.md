@@ -92,7 +92,7 @@ Not on Windows? Skip to [run it in a browser](#run-it-in-a-browser). It is one H
     </td>
     <td valign="top">
       <b>Print an Edition</b><br>
-      Export the current stories as a PDF digest, or save a single story as an image.
+      Print the day as a one-page broadsheet (Fraktur masthead, ruled columns, sepia photos) or save it as a PDF, or save a single story as an image.
     </td>
   </tr>
 </table>
@@ -124,12 +124,14 @@ Not on Windows? Skip to [run it in a browser](#run-it-in-a-browser). It is one H
 </table>
 
 <details>
-  <summary><b>The Exchange (sample data)</b></summary>
+  <summary><b>The Exchange</b></summary>
   <br>
   <img src="docs/screenshots/exchange.jpg" alt="The Exchange panel with stock and index charts">
   <br>
-  The stock and index numbers are made up for now and the panel says so. There is no
-  free live market feed wired in yet.
+  Stocks, indexes, gold, oil and crypto come from real quotes that the same hourly Action
+  publishes (about 15 minutes delayed, and the tag next to the heading shows when they were
+  last updated). If the quotes file is ever missing, the panel falls back to generated sample
+  numbers and the tag says "Sample data, not live".
 </details>
 
 > The screenshots use placeholder stories and generated photos, so you can see the
@@ -160,7 +162,7 @@ step and no framework. Libraries load from CDNs:
 | Charts in The Exchange | Chart.js |
 | The Map Room | Leaflet and Leaflet.heat |
 | Saving a story as an image | html2canvas |
-| PDF digest | jsPDF |
+| Print Edition | CSS print layout |
 
 Fonts are UnifrakturCook for the masthead, Playfair Display for headlines, EB Garamond
 for body text and IM Fell English SC for labels.
@@ -182,6 +184,10 @@ top headlines, and publishes the results as small JSON files at `data/<country>.
 on GitHub Pages. Everyone who opens the app, in a browser or in the exe, reads those
 same files. So the number of API calls depends on the schedule, not on how many people
 are reading, and the keys never reach the page.
+
+Market quotes work the same way: `scripts/fetch-markets.mjs` runs in the same job (no key
+needed) and writes `data/markets.json`. If a symbol fails to load, its last published
+numbers stay up.
 
 Busy editions (US, UK, India, Pakistan) refresh every hour. The rest refresh every few
 hours, and a country that is still fresh is not fetched again. If a key runs out, the
@@ -227,7 +233,7 @@ that the download button points to. The icon lives in `desktop/build/`.
   countries and a few hours for the rest.
 - GNews only sends a short preview of each article, so the reading view is a preview
   with a link to the full story on the publisher's site.
-- The Exchange uses sample data, as noted above.
+- Market quotes are delayed about 15 minutes and refresh hourly, so this is not a trading screen. They come from Yahoo Finance's public chart endpoint, which is unofficial and could change.
 - The exe is unsigned, so Windows shows the SmartScreen warning.
 
 </details>

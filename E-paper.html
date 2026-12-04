@@ -6,9 +6,8 @@
   <title>E Daily · The Baker Street Edition</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=IM+Fell+English+SC&family=Playfair+Display:wght@700;900&family=UnifrakturCook:wght@700&display=swap">
-  <script>try{var t=localStorage.getItem("theme");if(t==='"gaslight"'||t==="gaslight"||(t===null&&window.matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.dataset.theme="gaslight"}catch(e){}</script>
+  <script>try{var t=localStorage.getItem("theme");if(t==='"gaslight"'||t==="gaslight")document.documentElement.dataset.theme="gaslight"}catch(e){}</script>
   <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/leaflet.heat@1.0.0/dist/leaflet-heat-global.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.1/dist/chart.umd.min.js"></script>
@@ -117,6 +116,7 @@
 
     .panel { display: none; border: 1px solid var(--rule); padding: 18px 22px; margin-bottom: 18px; }
     .panel h2 { font-family: 'Playfair Display', Georgia, serif; font-weight: 900; font-size: 30px; margin: 0 0 14px; padding-bottom: 8px; border-bottom: 3px double var(--ink); }
+    .sample-tag.live { color: var(--ink); border-color: var(--ink); }
     .sample-tag { font: 12px 'IM Fell English SC', serif; letter-spacing: .08em; padding: 3px 8px; margin-left: 10px; border: 1px solid var(--rule); border-radius: 999px; vertical-align: middle; color: var(--mute); }
     .market-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
     .chart-container, .market-snapshot { border: 1px solid var(--rule); padding: 14px 16px; }
@@ -218,11 +218,47 @@
       #tts-controls .btn, #save-options .btn { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 2px; font-size: 11px; letter-spacing: .02em; box-shadow: none; }
       .toast { top: calc(10px + env(safe-area-inset-top)); }
     }
+    /* The Print Edition: a broadsheet page built from the stories on screen (see buildPrintEdition) */
+    #print-edition { display: none; }
     @media print {
-      html, .sheet { background: #fff !important; } .sheet, .sheet * { color: #000 !important; }
-      button, .comment-section, .bar, .ticker, #map, #map-note, #tts-controls, #save-options, #feed-status, .stamp { display: none !important; }
-      .grid { display: block; border: 0; box-shadow: none; } .story { border: 0; break-inside: avoid; margin-bottom: 14px; }
-      .wrap { box-shadow: none; }
+      @page { size: letter; margin: 0; }
+      html, body { background: #F2E6C4 !important; margin: 0; }
+      body > *:not(#print-edition) { display: none !important; }
+      #print-edition { display: block; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .pe { box-sizing: border-box; width: 8.5in; padding: .36in .5in .3in; -webkit-box-decoration-break: clone; box-decoration-break: clone; background: #F2E6C4; color: #241a10;
+        font-family: 'EB Garamond', Georgia, 'Times New Roman', serif; font-size: 9.2pt; line-height: 1.27; }
+      .pe * { box-sizing: border-box; }
+      .pe-top, .pe-sub { display: flex; justify-content: space-between; font-family: 'IM Fell English SC', Georgia, serif; letter-spacing: .1em; font-size: 8pt; }
+      .pe-top { padding-bottom: 3pt; border-bottom: .6pt solid #241a10; }
+      .pe-mast { font-family: 'UnifrakturCook', 'Old English Text MT', serif; font-weight: 700; font-size: 58pt; line-height: 1; text-align: center; margin: 4pt 0 1pt; }
+      .pe-sub { padding: 3pt 0; border-top: 2.4pt solid #241a10; border-bottom: .6pt solid #241a10; margin-bottom: 9pt; position: relative; }
+      .pe-sub::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4pt; border-bottom: .6pt solid #241a10; }
+      .pe-kicker { font-family: 'IM Fell English SC', Georgia, serif; letter-spacing: .1em; font-size: 7.6pt; color: #7B1E16; }
+      .pe-h { font-family: 'Playfair Display', Georgia, serif; font-weight: 900; line-height: 1.04; letter-spacing: -.01em; margin: 1pt 0 3pt; word-break: break-word; }
+      .pe-by { font-style: italic; font-size: 8pt; color: #5A4630; margin: 0 0 4pt; }
+      .pe-p { margin: 0; text-align: justify; hyphens: auto; }
+      .pe-fig { margin: 0 0 5pt; border: .6pt solid #241a10; padding: 2pt; background: #F2E6C4; position: relative; overflow: hidden; }
+      .pe-fig .box { position: relative; width: 100%; height: 100%; overflow: hidden; display: flex; align-items: center; justify-content: center;
+        background: repeating-linear-gradient(135deg, rgba(90,60,20,.14) 0 1pt, transparent 1pt 4pt); }
+      .pe-fig img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) sepia(.55) contrast(1.18) brightness(.97); }
+      .pe-fig.photo .box::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle, rgba(36,26,16,.28) 0 .5pt, transparent .8pt) 0 0 / 2.4pt 2.4pt; }
+      .pe-fig svg.line-art { height: 86%; width: auto; max-width: 90%; color: #241a10; }
+      .pe-lead { padding-bottom: 8pt; margin-bottom: 8pt; border-bottom: 1.6pt double #241a10; }
+      .pe-lead .pe-h { font-size: 27pt; text-align: center; margin: 2pt 0 3pt; }
+      .pe-lead .pe-kicker, .pe-lead .pe-by { text-align: center; }
+      .pe-lead-body { display: grid; grid-template-columns: 1.15fr 1fr; gap: .2in; align-items: start; }
+      .pe-lead-body .pe-fig { height: 2.0in; margin: 0; }
+      .pe-lead .pe-p { font-size: 10.4pt; line-height: 1.34; }
+      .pe-lead .pe-p::first-letter { font-family: 'Playfair Display', Georgia, serif; font-weight: 900; float: left; font-size: 40pt; line-height: .78; padding: 3pt 4pt 0 0; color: #7B1E16; }
+      .pe-cols { column-count: 3; column-gap: .2in; column-rule: .6pt solid #241a10; }
+      .pe-story { break-inside: avoid; padding-bottom: 5pt; margin-bottom: 5pt; border-bottom: .6pt solid rgba(36,26,16,.55); }
+      .pe-story:last-child { border-bottom: 0; }
+      .pe-story .pe-h { font-size: 12.6pt; }
+      .pe-story .pe-fig { height: .82in; }
+      .pe-more { margin-top: 8pt; padding-top: 5pt; border-top: .6pt solid #241a10; font-size: 8.6pt; font-style: italic; text-align: center; }
+      .pe-more b { font-style: normal; font-family: 'IM Fell English SC', Georgia, serif; letter-spacing: .1em; color: #7B1E16; font-weight: 400; }
+      .pe-foot { margin-top: 9pt; padding-top: 4pt; border-top: 1.6pt double #241a10; display: flex; justify-content: space-between; font-family: 'IM Fell English SC', Georgia, serif; letter-spacing: .09em; font-size: 7.6pt; color: #5A4630; }
     }
   </style>
 </head>
@@ -282,7 +318,7 @@
   </div>
 
   <div class="panel" id="finance-section">
-    <h2>The Exchange <span class="sample-tag">Sample data, not live</span></h2>
+    <h2>The Exchange <span class="sample-tag" id="market-tag">Sample data, not live</span></h2>
     <div class="market-grid">
       <div class="chart-container">
         <h3>Stock Price Chart</h3>
@@ -344,6 +380,8 @@
   <div class="colophon sc"><span>E Daily &middot; The Baker Street Edition</span><span id="edition-note">Printed fresh whenever the news changes</span></div>
 </div>
 </div>
+
+<div id="print-edition" aria-hidden="true"></div>
 
 <div id="article-detail" class="article-detail sheet">
   <div class="article-inner">
@@ -429,7 +467,7 @@
     const f = document.getElementById('finance-section');
     f.style.display = f.style.display === 'block' ? 'none' : 'block';
   });
-  document.getElementById('generate-pdf-btn').addEventListener('click', function() { generatePDF(); });
+  document.getElementById('generate-pdf-btn').addEventListener('click', function() { printEdition(); });
   document.getElementById('notify-btn').addEventListener('click', function() { toggleAlerts(); });
   document.getElementById('refresh-btn').addEventListener('click', function() { refreshFeed(true); });
 
@@ -717,9 +755,38 @@
 
   themeCharts();
 
-  // ---- Financial Markets: SAMPLE DATA ----
-  // No market data feed is connected yet, so everything in this panel is generated on the
-  // device and labeled as sample data. Numbers are stable for a given symbol and range.
+  // ---- The Exchange ----
+  // Real quotes come from data/markets.json, which the hourly Action publishes (about 15 minutes delayed).
+  // If that file is missing or a symbol is absent, the panel falls back to generated sample numbers
+  // and says so in the tag next to the heading.
+  let MARKETS = null;
+  async function loadMarkets(){
+    try {
+      const res = await fetch(DATA_BASE + 'markets.json', { cache: 'no-cache' });
+      if (!res.ok) throw new Error(res.status);
+      const j = await res.json();
+      MARKETS = j && j.quotes && Object.keys(j.quotes).length ? j : null;
+      if (MARKETS) MARKETS.when = new Date(j.updatedAt);
+    } catch (e) { MARKETS = null; }
+    const tag = document.getElementById('market-tag');
+    if (MARKETS) {
+      const t = MARKETS.when;
+      tag.textContent = 'Delayed about 15 min \u00b7 updated ' + t.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+      tag.classList.add('live');
+    } else { tag.textContent = 'Sample data, not live'; tag.classList.remove('live'); }
+  }
+  function realSeries(symbol, timeframe){
+    const q = MARKETS && MARKETS.quotes[symbol];
+    const pts = q && q.series && q.series[timeframe];
+    if (!pts || pts.length < 2) return null;
+    const labels = pts.map(([ms]) => {
+      const t = new Date(ms);
+      if (timeframe === '1d') return t.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+      if (timeframe === '5d') return t.toLocaleDateString('en-US', { weekday: 'short' }) + ' ' + t.toLocaleTimeString('en-US', { hour: 'numeric' });
+      return t.toLocaleDateString('en-US', timeframe === '1y' ? { month: 'short', year: '2-digit' } : { month: 'short', day: 'numeric' });
+    });
+    return { labels, data: pts.map(p => p[1]), real: true };
+  }
   const BASE_PRICE = { AAPL: 190, MSFT: 420, GOOGL: 175, AMZN: 185, META: 500, TSLA: 240,
     '^GSPC': 5200, '^DJI': 39000, '^IXIC': 16400, '^FTSE': 7900, '^N225': 38500, '^HSI': 17000 };
 
@@ -766,18 +833,18 @@
   }
 
   function loadStockData(symbol, timeframe){
-    const s = sampleSeries(symbol, timeframe);
+    const s = realSeries(symbol, timeframe) || sampleSeries(symbol, timeframe);
     stockChart.data.labels = s.labels;
     stockChart.data.datasets[0].data = s.data;
-    stockChart.data.datasets[0].label = `${symbol} price (sample)`;
+    stockChart.data.datasets[0].label = `${symbol} price${s.real ? '' : ' (sample)'}`;
     stockChart.update();
   }
 
   function loadExchangeData(symbol, timeframe){
-    const s = sampleSeries(symbol, timeframe);
+    const s = realSeries(symbol, timeframe) || sampleSeries(symbol, timeframe);
     exchangeChart.data.labels = s.labels;
     exchangeChart.data.datasets[0].data = s.data;
-    exchangeChart.data.datasets[0].label = `${symbol} index points (sample)`;
+    exchangeChart.data.datasets[0].label = `${symbol} index points${s.real ? '' : ' (sample)'}`;
     exchangeChart.update();
   }
 
@@ -823,29 +890,31 @@
     });
   });
 
-  // Market snapshot (SAMPLE DATA, see note above)
+  // Market snapshot: real quotes when published, sample numbers otherwise
   function loadMarketData(){
     const today = new Date().toDateString();
     const fmt = n => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const render = (id, rows) => {
       document.getElementById(id).innerHTML = rows.map(r => {
-        const pct = (rngFor(r.name + today)() - 0.5) * 3;
-        const chg = r.price * pct / 100;
+        const q = MARKETS && MARKETS.quotes[r.sym];
+        let price = r.price, chg, pct;
+        if (q) { price = q.price; chg = q.price - q.prevClose; pct = q.prevClose ? chg / q.prevClose * 100 : 0; }
+        else { pct = (rngFor(r.name + today)() - 0.5) * 3; chg = price * pct / 100; }
         const cls = chg >= 0 ? 'positive' : 'negative';
-        const price = r.unit === '$' ? '$' + fmt(r.price) : fmt(r.price) + ' pts';
-        return `<div class="market-item"><strong>${r.name}</strong><div>${price}</div>` +
+        const shown = r.unit === '$' ? '$' + fmt(price) : fmt(price) + ' pts';
+        return `<div class="market-item"><strong>${r.name}</strong><div>${shown}</div>` +
                `<div class="${cls}">${chg >= 0 ? '+' : ''}${fmt(chg)} (${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%)</div></div>`;
       }).join('');
     };
     render('market-data', [
-      { name: 'S&P 500', price: 5200, unit: 'pts' }, { name: 'Dow Jones', price: 39000, unit: 'pts' },
-      { name: 'NASDAQ', price: 16400, unit: 'pts' }, { name: 'FTSE 100', price: 7900, unit: 'pts' },
-      { name: 'Nikkei 225', price: 38500, unit: 'pts' }
+      { sym: '^GSPC', name: 'S&P 500', price: 5200, unit: 'pts' }, { sym: '^DJI', name: 'Dow Jones', price: 39000, unit: 'pts' },
+      { sym: '^IXIC', name: 'NASDAQ', price: 16400, unit: 'pts' }, { sym: '^FTSE', name: 'FTSE 100', price: 7900, unit: 'pts' },
+      { sym: '^N225', name: 'Nikkei 225', price: 38500, unit: 'pts' }
     ]);
     render('commodities-data', [
-      { name: 'Gold', price: 2350, unit: '$' }, { name: 'Silver', price: 28.4, unit: '$' },
-      { name: 'Oil', price: 78.9, unit: '$' }, { name: 'Bitcoin', price: 64200, unit: '$' },
-      { name: 'Ethereum', price: 3400, unit: '$' }
+      { sym: 'GC=F', name: 'Gold', price: 2350, unit: '$' }, { sym: 'SI=F', name: 'Silver', price: 28.4, unit: '$' },
+      { sym: 'CL=F', name: 'Oil', price: 78.9, unit: '$' }, { sym: 'BTC-USD', name: 'Bitcoin', price: 64200, unit: '$' },
+      { sym: 'ETH-USD', name: 'Ethereum', price: 3400, unit: '$' }
     ]);
   }
 
@@ -1320,33 +1389,89 @@
   }
 
   // PDF digest
-  function generatePDF(){
-    const { jsPDF } = window.jspdf;
-    const pdf = new jsPDF();
-    let y=10;
-    pdf.setFontSize(18).text('Daily Digest', 10, y);
-    y+=10;
-    pdf.setFontSize(12).text(`Country: ${countrySelector.options[countrySelector.selectedIndex].text}`, 10, y);
-    y+=8;
-    for(let i=0;i<articles.length && y<270;i++){
-      const a = articles[i];
-      pdf.setFontSize(14).text(a.title,10,y);
-      y+=6;
-      const desc = a.description||'';
-      const lines = pdf.splitTextToSize(desc,180);
-      pdf.setFontSize(12).text(lines,10,y);
-      y+=lines.length*6 + 8;
-      if(y>270){ pdf.addPage(); y=10; }
-    }
-    pdf.save(`digest-${Date.now()}.pdf`);
+  // Print Edition: lays the stories on screen out as a one-sheet broadsheet and opens the print dialog
+  // (choose "Save as PDF" there to keep a copy). It is rebuilt just before any print, so Ctrl+P gives the same page.
+  function peText(a){
+    const desc = a.description || '';
+    const prev = (a.content || '').replace(/\s*\[\+?\d+ chars\]\s*$/, '').trim();
+    return prev.length > desc.length ? prev : desc;
   }
+  function peFig(a, cls){
+    const img = safeUrl(a.image);
+    return img
+      ? `<figure class="pe-fig photo ${cls}"><div class="box"><img src="${esc(img)}" alt="" referrerpolicy="no-referrer"></div></figure>`
+      : `<figure class="pe-fig ${cls}"><div class="box">${lineArtSvg(a)}</div></figure>`;
+  }
+  function peByline(a){
+    const outlet = (a.source && a.source.name) || 'The Wire';
+    const when = whenText(a);
+    return `By ${esc(a.author || outlet)}${when ? ' &middot; ' + esc(when) : ''}`;
+  }
+  function buildPrintEdition(){
+    const el = document.getElementById('print-edition');
+    const all = displayOrder.map(i => articles[i]).filter(Boolean);
+    const list = all.slice(0, 7), more = all.slice(7, 10);
+    if (!list.length) { el.innerHTML = ''; return; }
+    const now = new Date(editionUpdated || Date.now());
+    const doy = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
+    const country = countrySelector.options[countrySelector.selectedIndex].text;
+    const [lead, ...rest] = list;
+    const leadOutlet = (lead.source && lead.source.name) || 'The Wire';
+    const stories = rest.map((a, n) => {
+      const outlet = (a.source && a.source.name) || 'The Wire';
+      return `<article class="pe-story">
+        <div class="pe-kicker">${esc(outlet)}</div>
+        <h2 class="pe-h">${esc(a.title)}</h2>
+        <p class="pe-by">${peByline(a)}</p>
+        ${n % 2 === 0 ? peFig(a, 'thumb') : ''}
+        <p class="pe-p">${esc(peText(a).split(/\s+/).slice(0, 60).join(' '))}</p>
+      </article>`;
+    }).join('');
+    el.innerHTML = `<div class="pe">
+      <div class="pe-top"><span>The Baker Street Edition</span><span>${now.toLocaleDateString('en-US', { weekday: 'long' })}, the ${ord(now.getDate())} of ${now.toLocaleDateString('en-US', { month: 'long' })}, ${now.getFullYear()}</span><span>Price One Penny</span></div>
+      <div class="pe-mast">E Daily</div>
+      <div class="pe-sub"><span>${esc(country)} Edition</span><span>Anno ${toRoman(now.getFullYear())}</span><span>No. ${doy}</span></div>
+      <section class="pe-lead">
+        <div class="pe-kicker">${esc(leadOutlet)}</div>
+        <h1 class="pe-h">${esc(lead.title)}</h1>
+        <p class="pe-by">${peByline(lead)}</p>
+        <div class="pe-lead-body">${peFig(lead, 'big')}<p class="pe-p">${esc(peText(lead))}</p></div>
+      </section>
+      <div class="pe-cols">${stories}</div>
+      ${more.length ? `<div class="pe-more"><b>Also in this edition</b> &nbsp;${more.map(a => esc(a.title)).join(' &nbsp;&#10022;&nbsp; ')}</div>` : ''}
+      <div class="pe-foot"><span>Printed from E Daily</span><span>edaily.abmans.com</span><span>Edition set ${esc(now.toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' }))}</span></div>
+    </div>`;
+  }
+  // a photo that will not load becomes the engraved art
+  function peFixImages(){
+    document.querySelectorAll('#print-edition .pe-fig img').forEach(img => {
+      if (img.complete && img.naturalWidth === 0) {
+        const a = { title: img.closest('article, section') ? (img.closest('article, section').querySelector('.pe-h') || {}).textContent : '' };
+        const box = img.closest('.box'); box.parentElement.classList.remove('photo'); box.innerHTML = lineArtSvg(a);
+      }
+    });
+  }
+  async function printEdition(){
+    if (!displayOrder.length) { showToast('There are no stories to print yet.'); return; }
+    buildPrintEdition();
+    const imgs = [...document.querySelectorAll('#print-edition img')];
+    await Promise.race([
+      Promise.all([document.fonts ? document.fonts.ready : 1, ...imgs.map(i => i.complete ? 1 : new Promise(r => { i.onload = i.onerror = r; }))]),
+      new Promise(r => setTimeout(r, 4000))
+    ]);
+    peFixImages();
+    window.print();
+  }
+  window.addEventListener('beforeprint', () => { buildPrintEdition(); peFixImages(); });
 
   // Initial load
   document.addEventListener('DOMContentLoaded', () => {
     fetchNews();
-    loadStockData('AAPL', '1d');
-    loadExchangeData('^GSPC', '1d');
-    loadMarketData();
+    loadMarkets().then(() => {
+      loadStockData(document.getElementById('stock-selector').value, document.querySelector('.timeframe-btn.active').dataset.timeframe);
+      loadExchangeData(document.getElementById('exchange-selector').value, document.querySelectorAll('.timeframe-btn.active')[1].dataset.timeframe);
+      loadMarketData();
+    });
     initializeTTS(); // Initialize TTS when page loads
     themeCharts();
   });

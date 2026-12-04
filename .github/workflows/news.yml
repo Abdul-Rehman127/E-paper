@@ -33,6 +33,11 @@ jobs:
           GNEWS_KEYS: ${{ secrets.GNEWS_KEYS }}
           SITE_URL: ${{ vars.SITE_URL || format('https://{0}.github.io/{1}', github.repository_owner, github.event.repository.name) }}
         run: node scripts/fetch-news.mjs
+      - name: Fetch market quotes
+        continue-on-error: true
+        env:
+          SITE_URL: ${{ vars.SITE_URL || format('https://{0}.github.io/{1}', github.repository_owner, github.event.repository.name) }}
+        run: node scripts/fetch-markets.mjs
       - name: Add the app
         run: cp E-paper.html site/index.html
       - uses: actions/configure-pages@v5
